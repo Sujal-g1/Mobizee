@@ -414,7 +414,7 @@ router.get("/journey/active/:user_id", async (req, res) => {
   }
 });
 
-// 📜 Get Journey History (COMPLETED journeys)
+//  Get Journey History (COMPLETED journeys)
 router.get("/journey/history/:user_id", async (req, res) => {
   try {
     const { user_id } = req.params;
@@ -456,7 +456,6 @@ const authMiddleware = (req, res, next) => {
   }
 };
 
-// 🔥 ADD THIS ROUTE
 router.get("/me", authMiddleware, async (req, res) => {
   try {
     const user = await User.findById(req.user.id);
@@ -605,7 +604,7 @@ router.get("/wallet/transactions", authMiddleware, async (req, res) => {
 });
 
 
-// 🔥 Get all unique stations (for autocomplete)
+//  Get all unique stations (for autocomplete)
 router.get("/stations", async (req, res) => {
   try {
     const routes = await Route.find({}, { stops: 1 });

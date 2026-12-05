@@ -1,19 +1,30 @@
 import { useState } from "react";
 import firstpage from '../assets/firstpage.png'
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { Loader2, Eye, EyeOff } from "lucide-react";
+import { signInWithPopup } from "firebase/auth";
+import { auth, googleProvider } from "../firebase.js";
 
 const API = import.meta.env.VITE_API_URL;
 
-const UserSignup = () => {
+const UserSignup = ({ setUser }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phoneNum, setPhoneNum] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+     setError("");
 
  const userData = {
   email,
@@ -22,7 +33,6 @@ const UserSignup = () => {
   firstName,
   lastName,
 };
-
 
     try {
       const response = await fetch(`${API}/api/users/register`, {
@@ -44,13 +54,39 @@ const UserSignup = () => {
         setPassword("");
         setPhoneNum("");
       } else {
-        alert(`Error: ${data.error}`);
+       setError(data.error || "Registration failed.");
       }
     } catch (error) {
       console.error("Error during signup:", error);
-      alert("Something went wrong, please try again.");
-    }
+      setError("Something went wrong, please try again.");
+      setError("Something went wrong, please try again.");
+    }finally {
+    setLoading(false);
+  }
   };
+
+   const handleGoogleLogin = async () => {
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const user = result.user;
+        const idToken = await user.getIdToken();
+        const response = await fetch(`${API}/api/users/google-login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken }),
+        });
+        const data = await response.json();
+        if (response.ok) {
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("user", JSON.stringify(data.user));
+          setUser(data.user);
+          navigate("/homepage");
+        }
+      } catch (error) {
+        console.error("Google Login Error:", error);
+      }
+    };
+  
 
   return (
            <div className="min-h-screen w-full flex items-end md:items-center justify-center bg-gray-100 relative overflow-hidden">
@@ -114,12 +150,12 @@ const UserSignup = () => {
            <motion.button
             whileHover={{ scale: 1.01 }}
             whileTap={{ scale: 0.98 }}
-            disabled={isLoading}
+            disabled={googleLoading || loading}
             type="button"
-            // onClick={handleGoogleLogin}
+            onClick={handleGoogleLogin}
             className="w-full border-2 border-gray-100 py-3.5 rounded-2xl flex items-center justify-center gap-3 hover:bg-gray-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed group"
           >
-            {isLoading ? (
+            {loading ? (
               <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
             ) : (
               <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="G" className="w-5 h-5" />
@@ -167,7 +203,7 @@ const UserSignup = () => {
         <div className="space-y-1">
           <label className="text-[10px] font-black text-gray-400 uppercase ml-1 tracking-wider">Phone Number</label>
              <input
-                type="number"
+                type="tel"
                 placeholder="1234567890"
                 value={phoneNum}
                 required
@@ -211,14 +247,15 @@ const UserSignup = () => {
               </div>
             </div>
 
-            <div className="flex justify-between items-center text-sm pt-1 mt-3">
+            <div className="flex flex-col justify-between text-sm pt-1 mt-1 gap-3">
               <label className="flex items-center text-gray-500 font-medium cursor-pointer">
                 <input type="checkbox" className="mr-2 w-4 h-4 rounded border-gray-300 accent-black cursor-pointer" />
                 Keep me signed in
               </label>
-              <a href="#" className="text-black font-bold hover:underline decoration-2">
-                Forgot?
-              </a>
+                <p className="text-xs text-gray-500">
+              By creating an account, you agree to our Terms and Privacy Policy.
+            </p>
+
             </div>
 
             {/* Error Message with Animation */}
@@ -239,19 +276,20 @@ const UserSignup = () => {
             <motion.button
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.98 }}
-              disabled={isLoading}
+              disabled={loading}
               type="submit"
               className="w-full py-4 rounded-2xl bg-black text-white font-black text-lg shadow-xl shadow-gray-200 active:bg-gray-900 transition-all flex items-center justify-center gap-2 mt-8"
             >
-              {isLoading && <Loader2 className="w-5 h-5 animate-spin" />}
-              {isLoading ? "Signing in..." : "Sign In"}
+              {loading && <Loader2 className="w-5 h-5 animate-spin" />}
+             {loading ? "Signing up..." : "Sign Up"}
+
             </motion.button>
           </form>
           
 
 
           <p className="text-sm text-gray-500 text-center mt-auto md:mt-10 pb-4 md:pb-0">
-            Alreayd have an account?{" "}
+            Already have an account?{" "}
             <Link
             to='/login'
               className="text-black font-extrabold hover:underline underline-offset-4 decoration-2 transition-colors"
