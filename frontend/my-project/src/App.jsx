@@ -24,6 +24,7 @@ import GreenPointsPage from './pages/GreenPointsPage';
 import UserProfilePage from './pages/UserProfilePage';
 import ReserveSeat from './pages/ReserveSeat';
 import Ticket from './pages/Ticket';
+import NotFound from './pages/NotFound';
 
 
 const App = () => {
@@ -97,10 +98,10 @@ const ProtectedRoute = ({ user,  loading, children }) => {
           <Route path='/login' element={<Login setUser={setUser} />} />
          <Route path='/signup' element={<UserSignup />} /> 
          <Route
-  path="/homepage"
-  element={
-    <ProtectedRoute user={user} loading={loading}>
-      <Homepage user={user} />
+          path="/home"
+          element={
+          <ProtectedRoute user={user} loading={loading}>
+          <Homepage user={user} />
     </ProtectedRoute>
   }
 />        <Route path='/live' element={<LiveStatus />} />
@@ -121,6 +122,7 @@ const ProtectedRoute = ({ user,  loading, children }) => {
         <Route path="/bus/reserve" element={<ReserveSeat user={user} />} />
         <Route path="/bus/ticket" element={<Ticket user={user} />} />
 
+        <Route path="*" element={<NotFound />} />
 
         </Routes>
       </I18nextProvider>
