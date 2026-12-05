@@ -11,7 +11,7 @@ const Start = () => {
   const handleContinue = () => {
     const token = localStorage.getItem("token");
 
-    token ? navigate("/homepage") : navigate("/login")
+    token ? navigate("/home") : navigate("/login")
 
   };
 
