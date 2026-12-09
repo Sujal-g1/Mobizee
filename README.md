@@ -2,7 +2,7 @@
 
 ### Smart Mobility Platform 
 
-🌐 Live Demo: https://syraxxmobizee-frontend.onrender.com/
+🌐 Live Demo: https://mobizeee.vercel.app/
 
 ---
 
